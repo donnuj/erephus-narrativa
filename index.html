@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Erephus: O Desejo e a Corrupção - Narrativa Interativa</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Overlay de Autenticação -->
+  <div id="authOverlay" class="overlay">
+    <div class="overlay-panel">
+      <h1>Erephus</h1>
+      <p class="subtitle">O Desejo e a Corrupção</p>
+
+      <h2>Acesso</h2>
+      <label class="field-label" for="authUsername">Usuário</label>
+      <input id="authUsername" class="field-input" type="text" placeholder="Nome de usuário" />
+
+      <label class="field-label" for="authPassword">Senha</label>
+      <input id="authPassword" class="field-input" type="password" placeholder="Senha" />
+
+      <div class="auth-buttons">
+        <button id="loginButton" class="btn">Entrar</button>
+        <button id="registerButton" class="btn btn-outline">Registrar</button>
+      </div>
+
+      <p id="authMessage" class="auth-message"></p>
+    </div>
+  </div>
+
+  <!-- Tela de criação de personagem -->
+  <div id="charCreation" class="overlay hidden">
+    <div class="overlay-panel">
+      <h2>Criação de Personagem</h2>
+
+      <label class="field-label" for="ccName">Nome do personagem</label>
+      <input id="ccName" class="field-input" type="text" placeholder="Ex: Lyra" />
+
+      <label class="field-label" for="ccFaction">Facção</label>
+      <select id="ccFaction" class="field-input">
+        <option value="Superfície">Giver da Superfície</option>
+        <option value="Céu">Celestial Descartado</option>
+        <option value="Subsolo">Arruaceiro</option>
+      </select>
+
+      <label class="field-label">Distribuição de atributos (total 9 pontos)</label>
+      <div class="attr-grid">
+        <div>
+          <span>Físico</span>
+          <input id="ccFisico" class="field-input" type="number" min="1" max="5" value="3" />
+        </div>
+        <div>
+          <span>Mental</span>
+          <input id="ccMental" class="field-input" type="number" min="1" max="5" value="3" />
+        </div>
+        <div>
+          <span>Emocional</span>
+          <input id="ccEmocional" class="field-input" type="number" min="1" max="5" value="3" />
+        </div>
+      </div>
+      <p id="ccPointsInfo" class="small-hint">Pontos usados: 9 / 9</p>
+
+      <label class="field-label" for="ccItemName">Nome do Item Personalíssimo</label>
+      <input id="ccItemName" class="field-input" type="text" placeholder="Ex: Colar de Cristal do Irmão" />
+
+      <label class="field-label" for="ccItemDesc">Descrição breve do Item</label>
+      <textarea id="ccItemDesc" class="field-input" rows="3" placeholder="Memória, emoção central, aparência quando o Eco se manifesta."></textarea>
+
+      <label class="field-label" for="ccDesejo">Desejo inicial (PD)</label>
+      <input id="ccDesejo" class="field-input" type="number" min="1" max="10" value="5" />
+
+      <label class="field-label" for="ccCorrupcao">Corrupção inicial</label>
+      <input id="ccCorrupcao" class="field-input" type="number" min="0" max="3" value="0" />
+
+      <div class="auth-buttons">
+        <button id="ccStartButton" class="btn">Iniciar narrativa</button>
+        <button id="ccCancelButton" class="btn btn-outline">Cancelar</button>
+      </div>
+
+      <p id="ccMessage" class="auth-message"></p>
+    </div>
+  </div>
+
+  <!-- Jogo em si -->
+  <div id="gameRoot" class="hidden">
+    <header class="topbar">
+      <div class="title-block">
+        <h1>Erephus</h1>
+        <p class="subtitle">O Desejo e a Corrupção</p>
+      </div>
+      <div class="char-summary">
+        <div><strong>Usuário:</strong> <span id="uiCurrentUser"></span></div>
+        <div><strong>Personagem:</strong> <span id="charName"></span></div>
+        <div><strong>Facção:</strong> <span id="charFaction"></span></div>
+        <div><strong>Item:</strong> <span id="charItem"></span></div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="left-panel">
+        <div class="panel">
+          <h2>Atributos</h2>
+          <ul class="stats-list">
+            <li>Físico: <span id="statFisico"></span></li>
+            <li>Mental: <span id="statMental"></span></li>
+            <li>Emocional: <span id="statEmocional"></span></li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2>Estado</h2>
+          <ul class="stats-list">
+            <li>Desejo (PD): <span id="statDesejo"></span></li>
+            <li>Corrupção: <span id="statCorrupcao"></span></li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h2>Item Personalíssimo</h2>
+          <p id="itemDescription"></p>
+        </div>
+
+        <div class="panel">
+          <h2>Rolagem rápida</h2>
+          <button id="quickRollBtn" class="btn">Rolar d10</button>
+          <p id="quickRollResult" class="small-hint"></p>
+        </div>
+      </section>
+
+      <section class="center-panel">
+        <div class="panel narrative">
+          <div id="sceneTitle" class="scene-title"></div>
+          <div id="sceneText" class="scene-text"></div>
+
+          <div id="rollResult" class="roll-result hidden"></div>
+
+          <div id="choicesContainer" class="choices"></div>
+
+          <button id="nextButton" class="btn hidden">Continuar</button>
+        </div>
+      </section>
+
+      <section class="right-panel">
+        <div class="panel">
+          <h2>Registro</h2>
+          <div id="log" class="log"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>Erephus: O Desejo e a Corrupção - Criado por Antony Jasper</span>
+    </footer>
+  </div>
+
+  <script src="data/story.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
